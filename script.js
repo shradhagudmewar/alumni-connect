@@ -419,6 +419,47 @@ async function setupContactForm() {
   });
 }
 
+// Gallery modal (enlarge alumni photos)
+function setupGalleryModal() {
+  const modal = document.getElementById('gallery-modal');
+  if (!modal) return;
+
+  const imageEl = document.getElementById('gallery-modal-image');
+  const titleEl = document.getElementById('gallery-modal-title');
+  const subtitleEl = document.getElementById('gallery-modal-subtitle');
+  const closeBtn = modal.querySelector('.gallery-modal-close');
+  const backdrop = modal.querySelector('.gallery-modal-backdrop');
+
+  function openForCard(card) {
+    const img = card.querySelector('img');
+    const title = card.querySelector('.gallery-caption strong');
+    const subtitle = card.querySelector('.gallery-caption span');
+
+    if (img && imageEl) {
+      imageEl.src = img.src;
+      imageEl.alt = img.alt || '';
+    }
+    if (titleEl && title) titleEl.textContent = title.textContent;
+    if (subtitleEl && subtitle) subtitleEl.textContent = subtitle.textContent;
+
+    modal.classList.add('open');
+  }
+
+  function closeModal() {
+    modal.classList.remove('open');
+  }
+
+  document.querySelectorAll('[data-gallery-item]').forEach((card) => {
+    card.addEventListener('click', () => openForCard(card));
+  });
+
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (backdrop) backdrop.addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
+}
+
 // Simple admin dashboard loader
 async function loadAdminDashboard() {
   const usersBody = document.getElementById('admin-users-body');
@@ -501,7 +542,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderMentors(mentors);
   }
 
+  // Hero buttons → dashboards
+  const studentSpaceBtn = document.getElementById("btn-student-space");
+  if (studentSpaceBtn) {
+    studentSpaceBtn.addEventListener("click", () => {
+      window.location.href = "student-dashboard.html";
+    });
+  }
+  const alumniSpaceBtn = document.getElementById("btn-alumni-space");
+  if (alumniSpaceBtn) {
+    alumniSpaceBtn.addEventListener("click", () => {
+      window.location.href = "alumni-dashboard.html";
+    });
+  }
+
   await setupContactForm();
+  setupGalleryModal();
   await loadAdminDashboard();
 
   setupAuthModal();

@@ -27,6 +27,9 @@ mongoose
     // Seed demo alumni if database is empty
     const { seedAlumniIfEmpty } = require('./src/seed/seedAlumni');
     await seedAlumniIfEmpty();
+    // Seed admin user if none exists
+    const { seedAdminIfEmpty } = require('./src/seed/seedAdmin');
+    await seedAdminIfEmpty();
   })
   .catch((err) => {
     console.error('❌ MongoDB connection error:', err.message);
@@ -36,10 +39,14 @@ mongoose
 const authRoutes = require('./src/routes/auth');
 const userRoutes = require('./src/routes/users');
 const messageRoutes = require('./src/routes/messages');
+const conversationRoutes = require('./src/routes/conversations');
+const adminRoutes = require('./src/routes/admin');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/messages', messageRoutes);
+app.use('/api/conversations', conversationRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Serve frontend static files (index.html, styles.css, script.js, etc.)
 const publicDir = path.join(__dirname, '..');

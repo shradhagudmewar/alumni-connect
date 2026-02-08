@@ -74,7 +74,10 @@
           background: linear-gradient(135deg, #0F4A7A 0%, #051E3E 100%);
           position: relative;
           overflow: hidden;
-          padding: 3rem 0;
+          padding: 4rem 7vw;
+          min-height: calc(100vh - 200px);
+          display: flex;
+          align-items: center;
         }
         .contact-section::before {
           content: '';
@@ -90,79 +93,93 @@
         .contact-container {
           position: relative;
           z-index: 1;
+          max-width: 1200px;
+          margin: 0 auto;
+          width: 100%;
           display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 3rem;
-          align-items: center;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+          gap: 3.5rem;
+          align-items: start;
         }
         .contact-text {
           color: white;
         }
         .contact-text h2 {
-          font-size: 2.5rem;
+          font-size: clamp(2rem, 4vw, 2.8rem);
           font-weight: 700;
-          margin-bottom: 1.5rem;
+          margin-bottom: 1.2rem;
           letter-spacing: -0.02em;
+          line-height: 1.2;
         }
         .contact-text p {
-          font-size: 1rem;
-          line-height: 1.6;
-          color: rgba(255, 255, 255, 0.85);
-          margin-bottom: 2rem;
+          font-size: 1.05rem;
+          line-height: 1.7;
+          color: rgba(255, 255, 255, 0.9);
+          margin-bottom: 2.5rem;
+          max-width: 500px;
         }
         .contact-info-grid {
           display: grid;
-          gap: 1.5rem;
+          gap: 1.2rem;
         }
         .contact-info-item {
-          background: rgba(255, 255, 255, 0.1);
-          padding: 1.2rem;
-          border-radius: 0.75rem;
-          border: 1px solid rgba(255, 255, 255, 0.15);
+          background: rgba(255, 255, 255, 0.12);
+          padding: 1.4rem 1.3rem;
+          border-radius: 1rem;
+          border: 1px solid rgba(255, 255, 255, 0.18);
+          backdrop-filter: blur(8px);
+          transition: transform 0.2s ease, background 0.2s ease;
+        }
+        .contact-info-item:hover {
+          transform: translateY(-2px);
+          background: rgba(255, 255, 255, 0.16);
         }
         .contact-info-item strong {
           display: block;
           color: white;
-          margin-bottom: 0.3rem;
+          margin-bottom: 0.5rem;
           font-weight: 600;
+          font-size: 1rem;
         }
         .contact-info-item span {
-          color: rgba(255, 255, 255, 0.75);
+          color: rgba(255, 255, 255, 0.85);
           font-size: 0.9rem;
-          line-height: 1.5;
+          line-height: 1.6;
         }
         .contact-form-wrapper {
           background: white;
-          padding: 2rem;
-          border-radius: 1rem;
-          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+          padding: 2.2rem 2rem;
+          border-radius: 1.2rem;
+          box-shadow: 0 24px 70px rgba(0, 0, 0, 0.25);
+          max-width: 100%;
         }
         .contact-form-wrapper h3 {
-          font-size: 1.3rem;
+          font-size: 1.5rem;
           color: #1f2937;
-          margin-bottom: 1.5rem;
+          margin-bottom: 1.8rem;
           font-weight: 600;
         }
         .contact-form label {
           display: flex;
           flex-direction: column;
-          font-size: 0.85rem;
+          font-size: 0.88rem;
           color: #374151;
-          margin-bottom: 1rem;
+          margin-bottom: 1.1rem;
           font-weight: 500;
         }
         .contact-form input,
         .contact-form textarea,
         .contact-form select {
-          margin-top: 0.4rem;
-          border-radius: 0.5rem;
-          border: 1px solid #d1d5db;
-          padding: 0.7rem 0.85rem;
-          font-size: 0.9rem;
+          margin-top: 0.5rem;
+          border-radius: 0.65rem;
+          border: 1.5px solid #e5e7eb;
+          padding: 0.75rem 1rem;
+          font-size: 0.92rem;
           background: white;
           color: #1f2937;
           outline: none;
           font-family: Poppins, sans-serif;
+          transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
         .contact-form input::placeholder,
         .contact-form textarea::placeholder {
@@ -170,20 +187,33 @@
         }
         .contact-form textarea {
           resize: vertical;
-          min-height: 100px;
+          min-height: 110px;
         }
         .contact-form input:focus,
         .contact-form textarea:focus,
         .contact-form select:focus {
           border-color: #2563eb;
-          box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+          box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+        }
+        .contact-form button[type="submit"] {
+          margin-top: 0.5rem;
+          padding: 0.85rem 1.5rem;
+          font-size: 0.95rem;
+          font-weight: 600;
         }
         @media (max-width: 900px) {
+          .contact-section {
+            padding: 3rem 5vw;
+          }
           .contact-container {
             grid-template-columns: 1fr;
+            gap: 2.5rem;
           }
           .contact-text h2 {
             font-size: 2rem;
+          }
+          .contact-form-wrapper {
+            padding: 1.8rem 1.5rem;
           }
         }
     </style>
@@ -215,56 +245,6 @@
     </header>
 
     <main>
-      <section class="section">
-        <div class="section-header">
-          <h2>Contact Alumni Connect Team</h2>
-          <p>
-            Have an idea, question, or suggestion for the platform? Reach out to the
-            core team managing Alumni Connect.
-          </p>
-        </div>
-        <div class="contact-layout">
-          <div class="contact-card">
-            <h3>Reach the Core Team</h3>
-            <div class="contact-row">
-              <span>Student Coordinators</span>
-              <span>Final-year representatives from multiple branches.</span>
-              <span>Email: connect.students@mitaoe.edu (hypothetical)</span>
-            </div>
-            <div class="contact-row">
-              <span>Alumni Relations Cell</span>
-              <span>Official MITAOE cell supporting alumni initiatives.</span>
-              <span>Email: alumni.relations@mitaoe.edu (hypothetical)</span>
-            </div>
-            <div class="contact-row">
-              <span>Office Location</span>
-              <span>MIT Academy of Engineering, Alandi, Pune – 412105.</span>
-            </div>
-          </div>
-          <form class="contact-card contact-form">
-            <h3>Send us a message</h3>
-            <label>
-              Your Name
-              <input type="text" placeholder="Enter your full name" />
-            </label>
-            <label>
-              MITAOE Email / Personal Email
-              <input type="email" placeholder="you@mitcoe.edu or personal email" />
-            </label>
-            <label>
-              Are you a Student or Alumnus?
-              <input type="text" placeholder="e.g. TE Computer student, 2022 alum" />
-            </label>
-            <label>
-              Message
-              <textarea placeholder="Share your question, idea, or request"></textarea>
-            </label>
-            <button type="button" class="btn btn-primary btn-full">
-              Submit (demo only)
-            </button>
-          </form>
-        </div>
-      </section>
         <section class="contact-section">
           <div class="container">
             <div class="contact-container">
