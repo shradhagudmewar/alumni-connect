@@ -42,162 +42,129 @@
         <div class="section-header">
           <h2>Events & Webinars</h2>
           <p>
-            Stay connected with a diverse range of events, alumni interaction sessions, hands-on workshops, and industry-focused webinars. 
-            Our Events & Webinars section brings together students, alumni, and professionals to share knowledge, explore new ideas, and participate in meaningful learning experiences that inspire career growth and community engagement.
+            Stay connected with a diverse range of events, alumni interaction sessions, hands-on workshops, and industry-focused webinars.
           </p>
         </div>
-      </section>
 
-      <!-- Upcoming Events -->
-      <section class="section events-section">
-        <div class="section-header">
-          <h3>Upcoming Events</h3>
-        </div>
-        <div class="events-list">
-          <div class="event-item">
-            <div class="event-icon">🎤</div>
-            <div class="event-content">
-              <h4>Alumni Talk: Career in AI</h4>
-            </div>
+        <!-- ADMIN SECTION (Hidden by default, shown if admin) -->
+        <div id="adminSection" class="admin-event-card" style="display: none;">
+          <div class="admin-header">
+            <h3>Admin • Add New Event</h3>
+            <p>Fill in the details to announce a new event to the community.</p>
           </div>
-          <div class="event-item">
-            <div class="event-icon">🚀</div>
-            <div class="event-content">
-              <h4>Entrepreneurship Bootcamp</h4>
-            </div>
-          </div>
-          <div class="event-item">
-            <div class="event-icon">💼</div>
-            <div class="event-content">
-              <h4>Placement Readiness Webinar</h4>
-            </div>
-          </div>
-          <div class="event-item">
-            <div class="event-icon">💻</div>
-            <div class="event-content">
-              <h4>Web Development Workshop</h4>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      <!-- Past Events -->
-      <section class="section events-section">
-        <div class="section-header">
-          <h3>Past Events</h3>
+          <div class="admin-form-grid">
+            <div class="form-group">
+              <label for="eTitle">Event Title</label>
+              <input id="eTitle" class="event-input" placeholder="e.g. Masterclass on AI">
+            </div>
+            <div class="form-group">
+              <label for="eIcon">Emoji Icon</label>
+              <input id="eIcon" class="event-input" placeholder="🎤, 🚀, 💻, 📊">
+            </div>
+            <div class="form-group">
+              <label for="eDate">Date</label>
+              <input id="eDate" class="event-input" type="date">
+            </div>
+            <div class="form-group">
+              <label for="eTime">Time</label>
+              <input id="eTime" class="event-input" type="time">
+            </div>
+            <div class="form-group">
+              <label for="eCategory">Category</label>
+              <select id="eCategory" class="event-input">
+                <option value="">Select Category</option>
+                <option>Workshop</option>
+                <option>Webinar</option>
+                <option>Placement</option>
+                <option>Alumni Talk</option>
+                <option>Industry</option>
+                <option>Meetup</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="eLocation">Location</label>
+              <input id="eLocation" class="event-input" placeholder="Auditorium / Online (Zoom)">
+            </div>
+            <div class="form-group">
+              <label for="eSpeaker">Speaker Name</label>
+              <input id="eSpeaker" class="event-input" placeholder="Name of the lead speaker">
+            </div>
+            <div class="form-group full-width">
+              <label for="eDesc">Event Description</label>
+              <textarea id="eDesc" class="event-input" placeholder="Provide a brief description of the event..."></textarea>
+            </div>
+            
+            <div class="form-actions full-width">
+              <button class="btn btn-primary" onclick="addEvent()">Create Event</button>
+            </div>
+          </div>
         </div>
-        <div class="events-list">
-          <div class="event-item">
-            <div class="event-icon">📅</div>
-            <div class="event-content">
-              <h4>Alumni Meet 2024</h4>
-            </div>
-          </div>
-          <div class="event-item">
-            <div class="event-icon">🤝</div>
-            <div class="event-content">
-              <h4>Industry Connect Day</h4>
-            </div>
-          </div>
-          <div class="event-item">
-            <div class="event-icon">🏆</div>
-            <div class="event-content">
-              <h4>Hackathon Winners Meetup</h4>
-            </div>
-          </div>
-          <div class="event-item">
-            <div class="event-icon">🌐</div>
-            <div class="event-content">
-              <h4>Web3 Guest Lecture</h4>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      <!-- Featured Webinars -->
-      <section class="section events-section">
-        <div class="section-header">
-          <h3>Featured Webinars</h3>
+        <!-- Filter / Categories Section -->
+        <div class="categories-container">
+          <div class="categories-list" id="eventCategories">
+            <span class="category-tag active" onclick="filterEvents('All')">All</span>
+            <span class="category-tag" onclick="filterEvents('Workshop')">Workshops</span>
+            <span class="category-tag" onclick="filterEvents('Webinar')">Webinars</span>
+            <span class="category-tag" onclick="filterEvents('Alumni Talk')">Alumni Talks</span>
+            <span class="category-tag" onclick="filterEvents('Placement')">Placement</span>
+            <span class="category-tag" onclick="filterEvents('Industry')">Industry</span>
+            <span class="category-tag" onclick="filterEvents('Meetup')">Meetups</span>
+          </div>
         </div>
-        <div class="events-list">
-          <div class="event-item">
-            <div class="event-icon">📝</div>
-            <div class="event-content">
-              <h4>Resume Building Workshop</h4>
-            </div>
-          </div>
-          <div class="event-item">
-            <div class="event-icon">🎯</div>
-            <div class="event-content">
-              <h4>Preparing for Placements</h4>
-            </div>
-          </div>
-          <div class="event-item">
-            <div class="event-icon">💰</div>
-            <div class="event-content">
-              <h4>Startup Funding 101</h4>
-            </div>
-          </div>
-          <div class="event-item">
-            <div class="event-icon">🔧</div>
-            <div class="event-content">
-              <h4>Mastering DSA</h4>
-            </div>
-          </div>
+
+        <!-- Main Events Grid -->
+        <div class="events-grid" id="eventsGrid">
+          <!-- Dynamic Content -->
+        </div>
+
+        <!-- Empty State (Hidden) -->
+        <div id="noEvents" class="no-results hidden">
+          <p>No events found for this category.</p>
         </div>
       </section>
 
-      <!-- Event Categories -->
-      <section class="section categories-section">
-        <div class="section-header">
-          <h3>Event Categories</h3>
-        </div>
-        <div class="categories-list">
-          <span class="category-tag active">All</span>
-          <span class="category-tag">Workshops</span>
-          <span class="category-tag">Webinars</span>
-          <span class="category-tag">Alumni Talks</span>
-          <span class="category-tag">Competitions</span>
-          <span class="category-tag">Placement Training</span>
-          <span class="category-tag">Cultural</span>
-        </div>
-      </section>
-
-      <!-- Event Statistics -->
-      <section class="section stats-section">
-        <div class="section-header">
-          <h3>Event Statistics</h3>
-        </div>
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-number">1200+</div>
-            <div class="stat-label">Attendees</div>
+      <!-- EVENT DETAIL MODAL -->
+      <div id="eventModal" class="event-detail-modal">
+        <div class="modal-backdrop" onclick="closeEvent()"></div>
+        <div class="modal-card">
+          <button class="modal-close" onclick="closeEvent()">✕</button>
+          <div class="modal-header-info">
+            <div id="mIcon" class="modal-icon"></div>
+            <div>
+              <h3 id="mTitle"></h3>
+              <p id="mCategory" class="modal-tag"></p>
+            </div>
           </div>
-          <div class="stat-card">
-            <div class="stat-number">85+</div>
-            <div class="stat-label">Events</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-number">30+</div>
-            <div class="stat-label">Alumni Speakers</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-number">15+</div>
-            <div class="stat-label">Webinars</div>
+          
+          <div class="modal-body">
+            <div class="modal-info-grid">
+              <div class="info-item">
+                <span class="info-label">📅 Date & Time</span>
+                <span id="mDate" class="info-value"></span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">📍 Location</span>
+                <span id="mLocation" class="info-value"></span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">👤 Speaker</span>
+                <span id="mSpeaker" class="info-value"></span>
+              </div>
+            </div>
+            
+            <div class="modal-description">
+              <h4>About the Event</h4>
+              <p id="mDesc"></p>
+            </div>
+            
+            <div class="modal-footer">
+              <button id="btnRegister" class="btn btn-primary btn-full">Register Now</button>
+            </div>
           </div>
         </div>
-      </section>
-
-      <!-- Call to Action -->
-      <section class="section cta-section">
-        <div class="section-header">
-          <h3>Join the Community</h3>
-          <p>
-            Create your account now to register for events and webinars.
-          </p>
-        </div>
-        <button class="btn btn-primary btn-large auth-btn" data-auth="signup">Get Started</button>
-      </section>
+      </div>
     </main>
 
     <footer class="footer">

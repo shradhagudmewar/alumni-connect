@@ -3,6 +3,7 @@ title Alumni Connect - Backend Server
 echo.
 echo Starting Alumni Connect server...
 echo Open in browser: http://localhost:5000/
+
 echo.
 echo Do NOT close this window while using the website.
 echo.

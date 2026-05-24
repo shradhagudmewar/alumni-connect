@@ -45,7 +45,27 @@
             build real things together.
           </p>
         </div>
-        <div class="about-grid">
+
+        <!-- Add New Project (Admin / Alumni only) -->
+        <div id="addProjectSection" class="about-card" style="display: none; margin-bottom: 1.5rem;">
+          <h3>Add New Project</h3>
+          <input
+            type="text"
+            id="projTitle"
+            placeholder="Project Title"
+            class="field__control"
+            style="width: 100%; margin-bottom: 0.5rem; padding: 0.6rem; border-radius: 0.5rem; border: 1px solid #e5e7eb;"
+          />
+          <textarea
+            id="projDesc"
+            placeholder="Project Description"
+            class="field__control"
+            style="width: 100%; margin-bottom: 0.5rem; padding: 0.6rem; border-radius: 0.5rem; border: 1px solid #e5e7eb; min-height: 80px;"
+          ></textarea>
+          <button type="button" class="btn btn-primary" id="addProjectBtn">Add Project</button>
+        </div>
+
+        <div class="about-grid" id="projectsContainer">
           <div class="about-card">
             <h3>Placement Tracker Dashboard</h3>
             <p>
@@ -88,6 +108,7 @@
               their first meaningful open-source contributions.
             </p>
           </div>
+          <div id="dynamicProjectsWrap" style="display: contents;"></div>
         </div>
       </section>
     </main>
@@ -229,6 +250,56 @@
     </div>
 
     <script src="script.js"></script>
+    <script>
+      (function () {
+        var role = "student";
+        try {
+          var user = JSON.parse(localStorage.getItem("alumniConnectUser") || "{}");
+          if (user.role) role = user.role;
+          else if (localStorage.getItem("userRole")) role = localStorage.getItem("userRole");
+        } catch (e) {}
+        if (role === "admin" || role === "alumni") {
+          var addSection = document.getElementById("addProjectSection");
+          if (addSection) addSection.style.display = "block";
+        }
+
+        var projects = JSON.parse(localStorage.getItem("dynamicProjects") || "[]");
+        var wrap = document.getElementById("dynamicProjectsWrap");
+        var container = document.getElementById("projectsContainer");
+
+        function renderProjects() {
+          if (!wrap) return;
+          wrap.innerHTML = "";
+          projects.forEach(function (p) {
+            var card = document.createElement("div");
+            card.className = "about-card";
+            card.innerHTML =
+              "<h3>" +
+              (p.title || "").replace(/</g, "&lt;") +
+              "</h3><p>" +
+              (p.desc || "").replace(/</g, "&lt;") +
+              "</p>";
+            wrap.appendChild(card);
+          });
+        }
+
+        document.getElementById("addProjectBtn").onclick = function () {
+          var title = document.getElementById("projTitle").value.trim();
+          var desc = document.getElementById("projDesc").value.trim();
+          if (!title || !desc) {
+            alert("Please fill title and description.");
+            return;
+          }
+          projects.push({ title: title, desc: desc });
+          localStorage.setItem("dynamicProjects", JSON.stringify(projects));
+          document.getElementById("projTitle").value = "";
+          document.getElementById("projDesc").value = "";
+          renderProjects();
+        };
+
+        renderProjects();
+      })();
+    </script>
   </body>
 </html>
 

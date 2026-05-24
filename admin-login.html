@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Login • Alumni Connect</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem;
+      }
+      .admin-login-container {
+        background: white;
+        border-radius: 1.5rem;
+        padding: 3rem 2.5rem;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+        max-width: 420px;
+        width: 100%;
+      }
+      .admin-login-header {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+      .admin-login-header h1 {
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 0.5rem;
+      }
+      .admin-login-header p {
+        font-size: 0.9rem;
+        color: #6b7280;
+      }
+      .admin-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+      }
+      .admin-form label {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        font-size: 0.88rem;
+        color: #374151;
+        font-weight: 500;
+      }
+      .admin-form input {
+        border-radius: 0.75rem;
+        border: 1.5px solid #e5e7eb;
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+      .admin-form input:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+      .admin-form button {
+        margin-top: 0.5rem;
+        padding: 0.85rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+      .admin-error {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 0.75rem 1rem;
+        border-radius: 0.75rem;
+        font-size: 0.85rem;
+        margin-bottom: 1rem;
+        display: none;
+      }
+      .admin-error.show {
+        display: block;
+      }
+      .back-link {
+        text-align: center;
+        margin-top: 1.5rem;
+        font-size: 0.85rem;
+      }
+      .back-link a {
+        color: #667eea;
+        text-decoration: none;
+      }
+      .back-link a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="admin-login-container">
+      <div class="admin-login-header">
+        <h1>🔐 Admin Login</h1>
+        <p>Access the Alumni Connect admin dashboard</p>
+      </div>
+
+      <div id="admin-error" class="admin-error"></div>
+
+      <form id="admin-login-form" class="admin-form">
+        <label>
+          Admin Email
+          <input
+            type="email"
+            id="admin-email"
+            placeholder="admin@mitaoe.edu"
+            required
+            autocomplete="email"
+          />
+        </label>
+        <label>
+          Password
+          <input
+            type="password"
+            id="admin-password"
+            placeholder="Enter your password"
+            required
+            autocomplete="current-password"
+          />
+        </label>
+        <button type="submit" class="btn btn-primary btn-full">
+          Sign In as Admin
+        </button>
+      </form>
+
+      <div class="back-link">
+        <a href="index.html">← Back to Home</a>
+      </div>
+    </div>
+
+    <script>
+      const API_URL = '/api';
+
+      function showError(message) {
+        const errorEl = document.getElementById('admin-error');
+        errorEl.textContent = message;
+        errorEl.classList.add('show');
+        setTimeout(() => errorEl.classList.remove('show'), 5000);
+      }
+
+      document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const email = document.getElementById('admin-email').value.trim();
+        const password = document.getElementById('admin-password').value;
+
+        if (!email || !password) {
+          showError('Please fill in all fields');
+          return;
+        }
+
+        try {
+          const response = await fetch(`${API_URL}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password }),
+          });
+
+          const data = await response.json();
+
+          if (data.success && data.data.user.role === 'admin') {
+            localStorage.setItem('token', data.data.token);
+            localStorage.setItem('alumniConnectUser', JSON.stringify(data.data.user));
+            window.location.href = 'admin-dashboard.html';
+          } else {
+            showError(data.message || 'Invalid credentials or not an admin account');
+          }
+        } catch (error) {
+          console.error('Login error:', error);
+          showError('Network error. Check if backend is running.');
+        }
+      });
+    </script>
+  </body>
+</html>

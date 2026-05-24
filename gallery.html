@@ -95,6 +95,30 @@
         color: #9ca3af;
         margin-top: 0.25rem;
       }
+      .add-gallery-box {
+        max-width: 420px;
+        margin: 0 auto 2rem;
+        background: #020617;
+        padding: 1.2rem;
+        border-radius: 1rem;
+        display: none;
+        border: 1px solid rgba(148, 163, 184, 0.3);
+      }
+      .add-gallery-box input,
+      .add-gallery-box textarea {
+        width: 100%;
+        margin-bottom: 0.6rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.4rem;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        background: #0f172a;
+        color: #e5e7eb;
+        font-family: inherit;
+      }
+      .add-gallery-box.show {
+        display: block;
+      }
+
       .gallery-modal-close {
         position: absolute;
         top: 0.9rem;
@@ -152,7 +176,24 @@
             campus activities.
           </p>
         </div>
-        <div class="gallery-grid">
+
+        <!-- Add Image (Admin / Alumni only) -->
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+          <button id="addGalleryBtn" class="btn btn-primary" style="display: none;">
+            Add Image
+          </button>
+        </div>
+        <div class="add-gallery-box" id="galleryForm">
+          <input type="text" id="imgUrl" placeholder="Image URL" />
+          <textarea id="imgCaption" placeholder="Main caption"></textarea>
+          <input type="text" id="imgSub" placeholder="Sub caption" />
+          <button type="button" class="btn btn-primary btn-full" id="addGalleryImageBtn">
+            Save Image
+          </button>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid">
+          <!-- Static cards -->
           <div class="gallery-card" data-gallery-item>
             <img src="alumni-barc.png" alt="Alumnus at BARC" />
             <div class="gallery-caption">
@@ -181,6 +222,7 @@
               <span>Computer/IT Department • Corporate professional</span>
             </div>
           </div>
+          <!-- Dynamic cards from localStorage rendered by script below -->
         </div>
       </section>
     </main>
@@ -334,6 +376,51 @@
     </div>
 
     <script src="script.js"></script>
+    <script>
+      (function () {
+        var role = "student";
+        try {
+          var user = JSON.parse(localStorage.getItem("alumniConnectUser") || "{}");
+          if (user.role) role = user.role;
+          else if (localStorage.getItem("role")) role = localStorage.getItem("role");
+        } catch (e) {}
+        if (role === "admin" || role === "alumni") {
+          var addBtn = document.getElementById("addGalleryBtn");
+          if (addBtn) addBtn.style.display = "inline-block";
+        }
+        var form = document.getElementById("galleryForm");
+        document.getElementById("addGalleryBtn").onclick = function () {
+          form.classList.toggle("show");
+        };
+        document.getElementById("addGalleryImageBtn").onclick = function () {
+          var url = document.getElementById("imgUrl").value.trim();
+          var caption = document.getElementById("imgCaption").value.trim();
+          var sub = document.getElementById("imgSub").value.trim();
+          if (!url) return;
+          var images = JSON.parse(localStorage.getItem("galleryImages") || "[]");
+          images.push({ url: url, caption: caption, sub: sub });
+          localStorage.setItem("galleryImages", JSON.stringify(images));
+          location.reload();
+        };
+        var grid = document.getElementById("galleryGrid");
+        var saved = JSON.parse(localStorage.getItem("galleryImages") || "[]");
+        saved.forEach(function (img) {
+          var card = document.createElement("div");
+          card.className = "gallery-card";
+          card.setAttribute("data-gallery-item", "");
+          card.innerHTML =
+            '<img src="' +
+            (img.url || "").replace(/"/g, "&quot;") +
+            '" alt="Gallery">' +
+            '<div class="gallery-caption"><strong>' +
+            (img.caption || "").replace(/</g, "&lt;") +
+            "</strong><span>" +
+            (img.sub || "").replace(/</g, "&lt;") +
+            "</span></div>";
+          grid.appendChild(card);
+        });
+      })();
+    </script>
   </body>
 </html>
 

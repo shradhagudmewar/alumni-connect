@@ -26,13 +26,14 @@
       </div>
       <nav class="nav-links">
         <a href="index.html" class="nav-link nav-link-active">Home</a>
+        <a href="index.html#dashboards" class="nav-link">Dashboards</a>
         <a href="about.html" class="nav-link">About</a>
         <a href="communities.html" class="nav-link">Communities</a>
         <a href="events.html" class="nav-link">Events</a>
         <a href="projects.html" class="nav-link">Projects</a>
         <a href="gallery.html" class="nav-link">Gallery</a>
-        <a href="contact.html" class="nav-link">Contact</a>
       </nav>
+
       <div class="nav-actions">
         <button class="btn btn-ghost auth-btn" data-auth="signin">Sign In</button>
         <button class="btn btn-primary auth-btn" data-auth="signup">Get Started</button>
@@ -52,8 +53,9 @@
             real-world guidance from the MITAOE alumni network.
           </p>
           <div class="hero-actions">
-            <button class="btn btn-primary" id="btn-student-space">Student Space</button>
-            <button class="btn btn-outline" id="btn-alumni-space">Alumni Space</button>
+            <a href="student-dashboard.html" class="btn btn-primary">Student Dashboard</a>
+            <a href="alumni-dashboard.html" class="btn btn-outline">Alumni Dashboard</a>
+            <a href="admin-login.html" class="btn btn-ghost" style="margin-left: 0.25rem;">Admin</a>
           </div>
           <div class="hero-stats">
             <div class="stat">
@@ -222,6 +224,90 @@
         </p>
       </section>
 
+      <!-- COMMUNITIES -->
+      <section id="communities" class="section">
+        <div class="section-header">
+          <h2>Communities at Alumni Connect</h2>
+          <p>Focused spaces where students and alumni grow together.</p>
+        </div>
+        <div class="communities-grid index-communities">
+          <div class="about-card">
+            <h3>Software & AIML</h3>
+            <p>Projects, AI/ML roadmap, coding and interview prep.</p>
+          </div>
+          <div class="about-card">
+            <h3>Core Engineering</h3>
+            <p>Mechanical, Chemical & core branch discussions.</p>
+          </div>
+          <div class="about-card">
+            <h3>Higher Studies & Research</h3>
+            <p>MS/PhD guidance, SOPs and exams abroad.</p>
+          </div>
+          <div class="about-card">
+            <h3>Startups & Product</h3>
+            <p>Startup ideas, founders, and product journeys.</p>
+          </div>
+          <div class="about-card">
+            <h3>Placement Prep Hub</h3>
+            <p>Company-wise prep and mock interviews.</p>
+          </div>
+          <div class="about-card">
+            <h3>Campus Life & Culture</h3>
+            <p>Clubs, events and alumni memories.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- MESSAGES -->
+      <section id="messages" class="section">
+        <div class="section-header">
+          <h2>Messages</h2>
+          <p>Direct interaction between students and alumni.</p>
+        </div>
+        <div class="message-container">
+          <div class="conversations">
+            <div class="user active" data-chat-user="Rahul Patil">Rahul Patil (Alumni)</div>
+            <div class="user" data-chat-user="Neha Kulkarni">Neha Kulkarni (Student)</div>
+          </div>
+          <div class="chat">
+            <div class="chat-header" id="chatHeader">Rahul Patil</div>
+            <div class="chat-messages" id="chatBox">
+              <div class="msg student">Hello sir, can you guide me?</div>
+              <div class="msg alumni">Sure, tell me your interests.</div>
+            </div>
+            <div class="chat-input">
+              <input id="msgInput" placeholder="Type your message..." />
+              <button type="button" class="btn btn-primary" id="sendMsgBtn">Send</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DASHBOARDS -->
+      <section id="dashboards" class="section">
+        <div class="section-header">
+          <h2>Your dashboard</h2>
+          <p>Sign in and go to your role-specific dashboard: students, alumni, or admin.</p>
+        </div>
+        <div class="about-grid" style="max-width: 900px; margin: 0 auto;">
+          <a href="student-dashboard.html" class="about-card" style="text-decoration: none; color: inherit; display: block;">
+            <h3>Student Dashboard</h3>
+            <p>Find mentors, connections, events, resources, and messages with alumni.</p>
+            <span class="btn btn-primary" style="margin-top: 0.5rem; display: inline-block;">Go to Student Dashboard →</span>
+          </a>
+          <a href="alumni-dashboard.html" class="about-card" style="text-decoration: none; color: inherit; display: block;">
+            <h3>Alumni Dashboard</h3>
+            <p>Manage mentees, sessions, opportunities, and messages with students.</p>
+            <span class="btn btn-outline" style="margin-top: 0.5rem; display: inline-block;">Go to Alumni Dashboard →</span>
+          </a>
+          <a href="admin-login.html" class="about-card" style="text-decoration: none; color: inherit; display: block;">
+            <h3>Admin</h3>
+            <p>Platform analytics, users, approvals, events, and messaging.</p>
+            <span class="btn btn-ghost" style="margin-top: 0.5rem; display: inline-block;">Admin Login →</span>
+          </a>
+        </div>
+      </section>
+
       <!-- JOIN -->
       <section id="join" class="section join">
         <div class="join-card">
@@ -233,8 +319,8 @@
             </p>
           </div>
           <div class="join-actions">
-            <button class="btn btn-primary">Student Sign up</button>
-            <button class="btn btn-outline">Alumni Sign up</button>
+            <a href="index.html" class="btn btn-primary auth-btn" data-auth="signup">Student Sign up</a>
+            <a href="index.html" class="btn btn-outline auth-btn" data-auth="signup">Alumni Sign up</a>
           </div>
         </div>
       </section>
@@ -246,10 +332,9 @@
         <a href="index.html">Home</a>
         <span>•</span>
         <a href="about.html">About</a>
-        <span>•</span>
-        <a href="contact.html">Contact</a>
       </p>
     </footer>
+
 
     <!-- Auth modal shared across pages -->
     <div id="auth-modal" class="auth-modal">
@@ -373,6 +458,42 @@
               Already have an account? <span style="color: #2563eb; cursor: pointer;" class="auth-switch-signin">Sign in</span>
             </p>
           </form>
+        </div>
+      </div>
+    </div>
+    <!-- MENTORSHIP REQUEST MODAL -->
+    <div id="mentorship-modal" class="event-detail-modal" style="display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;padding:1.5rem;">
+      <div class="modal-backdrop" onclick="closeMentorshipModal()" style="position:absolute;inset:0;background:rgba(15,23,42,0.65);backdrop-filter:blur(3px);"></div>
+      <div class="modal-card" style="max-width: 480px;position:relative;background:white;border-radius:1.5rem;padding:2.5rem 2rem;box-shadow:0 24px 60px rgba(0,0,0,0.3);width:100%;">
+        <button class="modal-close" onclick="closeMentorshipModal()" style="position:absolute;top:1.5rem;right:1.5rem;border:none;background:none;font-size:1.2rem;cursor:pointer;">✕</button>
+        <div class="modal-header-info" style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;">
+          <div id="mentorship-avatar" class="modal-icon" style="width:50px;height:50px;border-radius:16px;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:white;font-weight:600;font-size:1.2rem;">?</div>
+          <div>
+            <h3 id="mentorship-name" style="font-size:1.4rem;font-weight:600;color:#111827;">Alumni Name</h3>
+            <p id="mentorship-meta" class="modal-tag" style="font-size:0.88rem;color:#6b7280;"></p>
+          </div>
+        </div>
+        <div class="modal-body">
+            <p style="font-size: 0.88rem; color: #6b7280; margin-bottom: 1.5rem;">
+                Interested in this profile? Send a request to get career guidance or interview prep tips.
+            </p>
+            <form id="mentorship-form" style="display:flex;flex-direction:column;gap:1.2rem;">
+                <input type="hidden" id="mentorship-alumni-id" />
+                <label style="display:flex;flex-direction:column;gap:0.4rem;font-size:0.88rem;font-weight:500;">
+                    Mentorship Topic
+                    <select id="mentorship-topic" style="border-radius:0.75rem;border:1.5px solid #e5e7eb;padding:0.75rem 1rem;font-family:inherit;font-size:0.9rem;" required>
+                        <option value="General Guidance">General Guidance</option>
+                        <option value="Interview">Interview Preparation</option>
+                        <option value="Resume">Resume Review</option>
+                        <option value="Career">Career Roadmap</option>
+                    </select>
+                </label>
+                <label style="display:flex;flex-direction:column;gap:0.4rem;font-size:0.88rem;font-weight:500;">
+                    Your Message
+                    <textarea id="mentorship-message" placeholder="e.g. Hi, I'm a final year student interested in your journey..." style="border-radius:0.75rem;border:1.5px solid #e5e7eb;padding:0.75rem 1rem;font-family:inherit;font-size:0.9rem;min-height:120px;resize:none;"></textarea>
+                </label>
+                <button type="submit" class="btn btn-primary btn-full" style="padding:0.85rem;font-size:0.95rem;font-weight:600;">Submit Request</button>
+            </form>
         </div>
       </div>
     </div>

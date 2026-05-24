@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Alumni Dashboard • Alumni Connect</title>
+    <link rel="stylesheet" href="dashboard-styles.css" />
+  </head>
+  <body data-dashboard="alumni">
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="sidebar__brand">
+          <div class="sidebar__logo">AC</div>
+          <div>
+            <div class="sidebar__title">Alumni Space</div>
+            <div class="sidebar__subtitle">Guide the next batch of MITAOE</div>
+          </div>
+        </div>
+
+        <nav class="sidebar__nav">
+          <div class="sidebar__item sidebar__item--active" data-nav-target="overview">
+            <div class="sidebar__item-icon">🏠</div>
+            <span>Overview</span>
+          </div>
+          <div class="sidebar__item" data-nav-target="requests">
+            <div class="sidebar__item-icon">📩</div>
+            <span>Requests</span>
+            <span id="alumni-request-badge" class="sidebar__item-badge" style="display:none;">0</span>
+          </div>
+          <div class="sidebar__item" data-nav-target="sessions">
+            <div class="sidebar__item-icon">🗓️</div>
+            <span>Sessions</span>
+          </div>
+          <div class="sidebar__item" data-nav-target="events">
+            <div class="sidebar__item-icon">📅</div>
+            <span>Events</span>
+          </div>
+          <div class="sidebar__item" data-nav-target="mentees">
+            <div class="sidebar__item-icon">🧑‍🏫</div>
+            <span>My mentees</span>
+          </div>
+          <div class="sidebar__item" data-nav-target="opportunities">
+            <div class="sidebar__item-icon">💼</div>
+            <span>Opportunities</span>
+          </div>
+          <div class="sidebar__item" data-nav-target="resources">
+            <div class="sidebar__item-icon">📚</div>
+            <span>Resources</span>
+          </div>
+          <div class="sidebar__item" data-nav-target="analytics">
+            <div class="sidebar__item-icon">📊</div>
+            <span>Impact</span>
+          </div>
+          <div class="sidebar__item" data-nav-target="messages">
+            <div class="sidebar__item-icon">💬</div>
+            <span>Messages</span>
+            <span class="sidebar__item-badge" id="unread-badge" style="display:none;">0</span>
+          </div>
+
+          <div class="sidebar__item" data-nav-target="profile">
+            <div class="sidebar__item-icon">👤</div>
+            <span>Profile</span>
+          </div>
+        </nav>
+
+        <div class="sidebar__footer">
+          <div class="sidebar__avatar-row">
+            <div class="avatar avatar--small" data-dashboard-avatar>AP</div>
+            <div>
+              <div class="sidebar__user-name" data-dashboard-user-name>Amey Patil</div>
+              <div class="sidebar__user-role" data-dashboard-user-role>Juspay • Alumni</div>
+            </div>
+          </div>
+          <div>Thank you for giving your time back to the campus!</div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="main__header">
+          <div class="main__title-block">
+            <div class="main__title" data-dashboard-main-title>Good to see you, Amey ✨</div>
+            <div class="main__subtitle" data-dashboard-main-subtitle>
+              Track your mentees, sessions and opportunities you&apos;ve opened up.
+            </div>
+          </div>
+          <div class="main__actions">
+            <button class="btn btn--primary btn-icon">
+              <span>➕</span><span>Post opportunity</span>
+            </button>
+          </div>
+
+        </header>
+
+        <section class="sections">
+          <!-- Overview -->
+          <section class="section" data-section="overview">
+            <div class="section__header">
+              <div class="section__title-group">
+                <h2 class="section__title">Overview</h2>
+                <p class="section__subtitle">
+                  At a glance: mentees supported, sessions completed, and referrals.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid--cols-4">
+              <article class="card">
+                <div class="card__label">Active mentees</div>
+                <div class="card__value" id="alumni-stat-mentees">--</div>
+                <div class="card__meta">Across different branches</div>
+              </article>
+              <article class="card">
+                <div class="card__label">Sessions completed</div>
+                <div class="card__value" id="alumni-stat-sessions">--</div>
+                <div class="card__meta">In the last 90 days</div>
+              </article>
+              <article class="card">
+                <div class="card__label">Pending requests</div>
+                <div class="card__value" id="alumni-stat-pending">--</div>
+                <div class="card__meta">Students awaiting your response</div>
+              </article>
+              <article class="card">
+                <div class="card__label">Referrals given</div>
+                <div class="card__value" id="alumni-stat-referrals">--</div>
+                <div class="card__meta">Helped with referrals/interviews</div>
+              </article>
+            </div>
+          </section>
+
+          <!-- Mentorship Requests -->
+          <section class="section section--hidden" data-section="requests">
+            <div class="section__header">
+              <div class="section__title-group">
+                <h2 class="section__title">Mentorship Requests</h2>
+                <p class="section__subtitle">
+                  Students want your guidance. Accept to enable messaging.
+                </p>
+              </div>
+            </div>
+
+            <div class="card" style="padding: 0; overflow:hidden;">
+              <table class="table" style="font-size: 0.85rem;">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Topic</th>
+                    <th>Message</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="alumni-requests-body">
+                  <tr>
+                    <td colspan="5" class="table__empty">Loading requests...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Sessions -->
+          <section class="section section--hidden" data-section="sessions">
+            <div class="section__header">
+              <div class="section__title-group">
+                <h2 class="section__title">Upcoming sessions</h2>
+                <p class="section__subtitle">
+                  Your 1-on-1 and group sessions scheduled with mentees.
+                </p>
+              </div>
+            </div>
+
+            <ul id="alumni-sessions" class="timeline"></ul>
+          </section>
+
+          <!-- Events -->
+          <section class="section section--hidden" data-section="events">
+            <div class="section__header">
+              <div class="section__title-group">
+                <h2 class="section__title">Upcoming events</h2>
+                <p class="section__subtitle">
+                  Join alumni talks, networking meetups and guidance sessions.
+                </p>
+              </div>
+            </div>
+
+            <ul id="alumni-events" class="timeline"></ul>
+          </section>
+
+
+          <!-- Mentees -->
+          <section class="section section--hidden" data-section="mentees">
+            <div class="section__header">
+              <div class="section__title-group">
+                <h2 class="section__title">My mentees</h2>
+                <p class="section__subtitle">
+                  Track progress across mentees and keep an eye on who might need a check-in.
+                </p>
+              </div>
+            </div>
+
+            <div id="alumni-mentees" class="grid grid--cols-3"></div>
+          </section>
+
+          <!-- Opportunities -->
+          <section class="section section--hidden" data-section="opportunities">
+            <div class="section__header">
+              <div class="section__title-group">
+                <h2 class="section__title">Opportunities</h2>
+                <p class="section__subtitle">
+                  Share internship and job roles with students and track responses.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid--split">
+              <form id="alumni-post-opportunity-form" class="card">
+                <div class="section__title" style="font-size:0.9rem;margin-bottom:0.4rem;">
+                  Post a new opportunity
+                </div>
+                <div class="field-group">
+                  <div class="field">
+                    <label class="field__label">Title</label>
+                    <input
+                      class="field__control"
+                      type="text"
+                      name="title"
+                      placeholder="e.g. SDE Intern"
+                      required
+                    />
+                  </div>
+                  <div class="field">
+                    <label class="field__label">Company</label>
+                    <input
+                      class="field__control"
+                      type="text"
+                      name="company"
+                      placeholder="Your company"
+                    />
+                  </div>
+                  <div class="field">
+                    <label class="field__label">Location</label>
+                    <input
+                      class="field__control"
+                      type="text"
+                      name="location"
+                      placeholder="Remote / City"
+                    />
+                  </div>
+                  <div class="field">
+                    <label class="field__label">Skills</label>
+                    <input
+                      class="field__control"
+                      type="text"
+                      name="skills"
+                      placeholder="Java, DSA, System Design"
+                    />
+                  </div>
+                  <div class="field">
+                    <label class="field__label">Deadline</label>
+                    <input class="field__control" type="date" name="deadline" />
+                  </div>
+                  <div class="field">
+                    <label class="field__label">Description</label>
+                    <textarea
+                      class="field__control"
+                      name="description"
+                      placeholder="Short note on role and expectations"
+                    ></textarea>
+                  </div>
+                </div>
+                <div style="display:flex;justify-content:flex-end;margin-top:0.6rem;">
+                  <button type="submit" class="btn btn--primary btn-icon">
+                    <span>📤</span><span>Post opportunity</span>
+                  </button>
+                </div>
+              </form>
+
+              <div class="card card--soft">
+                <div class="section__title-group" style="margin-bottom:0.4rem;">
+                  <div class="section__title" style="font-size:0.9rem;">Posted listings</div>
+                  <div class="section__subtitle">Roles you&apos;ve already shared.</div>
+                </div>
+                <div style="overflow-x:auto;">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>Title</th>
+                        <th>Company</th>
+                        <th>Location</th>
+                        <th>Skills</th>
+                        <th>Deadline</th>
+                        <th>Applications</th>
+                      </tr>
+                    </thead>
+                    <tbody id="alumni-opportunities"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Impact analytics -->
+          <section class="section section--hidden" data-section="analytics">
+            <div class="section__header">
+              <div class="section__title-group">
+                <h2 class="section__title">Impact analytics</h2>
+                <p class="section__subtitle">
+                  See how your time has helped students across sessions and placements.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid--cols-3">
+              <article class="card">
+                <div class="card__label">Mentorship hours</div>
+                <div class="card__value" id="alumni-impact-hours">--</div>
+                <div class="progress-bar" style="margin-top:0.4rem;">
+                  <div class="progress-bar__fill" style="--value:70%;"></div>
+                </div>
+                <div class="card__meta">Target: 50 hours / semester</div>
+              </article>
+              <article class="card">
+                <div class="card__label">Students placed</div>
+                <div class="card__value" id="alumni-impact-placements">--</div>
+                <div class="progress-bar" style="margin-top:0.4rem;">
+                  <div class="progress-bar__fill" style="--value:60%;"></div>
+                </div>
+                <div class="card__meta">Based on mentees reporting back</div>
+              </article>
+              <article class="card">
+                <div class="card__label">Average session rating</div>
+                <div class="card__value" id="alumni-impact-rating">--</div>
+                <div class="progress-bar" style="margin-top:0.4rem;">
+                  <div class="progress-bar__fill" style="--value:90%;"></div>
+                </div>
+                <div class="card__meta">From post-session feedback (mock)</div>
+              </article>
+            </div>
+          </section>
+
+          <!-- Messages -->
+          <section class="section section--hidden" data-section="messages">
+            <div class="section__header">
+              <div class="section__title-group">
+                <h2 class="section__title">Messages</h2>
+                <p class="section__subtitle">
+                  Connect with students through direct messaging.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid--split" style="height: 600px;">
+              <!-- Conversations List -->
+              <div class="card" style="overflow-y: auto; max-height: 600px;">
+                <div class="section__title" style="font-size: 0.9rem; margin-bottom: 1rem;">
+                  Conversations
+                </div>
+                <div id="conversations-list">
+                  <div class="empty-state">
+                    <div class="empty-state__icon">💬</div>
+                    <div>No conversations yet. Students will message you here!</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Chat Area -->
+              <div class="card" style="display: flex; flex-direction: column; max-height: 600px;">
+                <div id="chat-header" style="padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1rem;">
+                  <div class="section__title" style="font-size: 0.9rem;">Select a conversation</div>
+                </div>
+                <div id="chat-messages" style="flex: 1; overflow-y: auto; min-height: 300px; margin-bottom: 1rem;">
+                  <div class="empty-state">
+                    <div class="empty-state__icon">💬</div>
+                    <div>Select a conversation to start messaging</div>
+                  </div>
+                </div>
+                <div id="chat-input-area" style="display: none;">
+                  <form id="message-form" style="display: flex; gap: 0.5rem;">
+                    <input
+                      type="text"
+                      id="message-input"
+                      placeholder="Type your message..."
+                      class="field__control"
+                      style="flex: 1;"
+                      required
+                    />
+                    <button type="submit" class="btn btn--primary">Send</button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Resources -->
+          <section class="section section--hidden" data-section="resources">
+            <div class="section__header">
+              <div class="section__title-group">
+                <h2 class="section__title">Learning resources</h2>
+                <p class="section__subtitle">
+                  Share study materials, resume templates, and preparation guides with students.
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid--split" style="margin-bottom:1rem;">
+              <!-- Add Resource Form -->
+              <form id="alumni-resource-form" class="card">
+                <div class="section__title" style="font-size:0.9rem;margin-bottom:0.4rem;">Add Resource</div>
+                <div class="field-group">
+                  <div class="field">
+                    <label class="field__label">Resource Title</label>
+                    <input type="text" id="resource-title" class="field__control" placeholder="e.g. Resume Template" required />
+                  </div>
+                  <div class="field">
+                    <label class="field__label">Resource Type</label>
+                    <select id="resource-type" class="field__control" required>
+                      <option value="Resume">Resume Template</option>
+                      <option value="Interview">Interview Guide</option>
+                      <option value="Coding">Coding Practice</option>
+                      <option value="Roadmap">Career Roadmap</option>
+                      <option value="Other">Other Document</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="field__label">Size / Info</label>
+                    <input type="text" id="resource-size" class="field__control" placeholder="e.g. 120 KB, 1.2 MB or Link" />
+                  </div>
+                  <div class="field">
+                    <label class="field__label">Resource Link (URL)</label>
+                    <input type="url" id="resource-url" class="field__control" placeholder="https://drive.google.com/..." required />
+                  </div>
+                </div>
+                <button type="submit" class="btn btn--primary" style="width:100%;margin-top:1rem;">Upload Resource</button>
+              </form>
+
+              <!-- Alumni Resources List -->
+              <div class="card card--soft">
+                <div class="section__title-group" style="margin-bottom:0.4rem;">
+                  <div class="section__title" style="font-size:0.9rem;">Your uploaded resources</div>
+                  <div class="section__subtitle">Manage documents you have shared.</div>
+                </div>
+                <div style="overflow-x:auto;">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th>Title</th>
+                        <th>Type</th>
+                        <th>Size</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="alumni-resources-body">
+                      <tr><td colspan="4" class="table__empty">No resources uploaded yet.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Profile -->
+          <section class="section section--hidden" data-section="profile">
+            <div class="section__header">
+              <div class="section__title-group">
+                <h2 class="section__title">Professional profile</h2>
+                <p class="section__subtitle">
+                  Students will see this information when they explore mentors.
+                </p>
+              </div>
+            </div>
+
+            <form class="grid grid--cols-2" id="alumni-profile-form">
+              <div class="card">
+                <div class="section__title" style="font-size:0.9rem;margin-bottom:0.4rem;">
+                  Career details
+                </div>
+                <div class="field-group">
+                  <div class="field">
+                    <label class="field__label">Current company</label>
+                    <input class="field__control" type="text" value="Juspay" />
+                  </div>
+                  <div class="field">
+                    <label class="field__label">Designation</label>
+                    <input class="field__control" type="text" value="Backend Engineer" />
+                  </div>
+                  <div class="field">
+                    <label class="field__label">Expertise</label>
+                    <input
+                      class="field__control"
+                      type="text"
+                      value="Payments, Distributed Systems, Java"
+                    />
+                  </div>
+                  <div class="field">
+                    <label class="field__label">LinkedIn</label>
+                    <input
+                      class="field__control"
+                      type="url"
+                      placeholder="https://linkedin.com/in/..."
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="section__title" style="font-size:0.9rem;margin-bottom:0.4rem;">
+                  Availability & bio
+                </div>
+                <div class="field-group">
+                  <div class="field">
+                    <label class="field__label">Availability</label>
+                    <input
+                      class="field__control"
+                      type="text"
+                      value="2 sessions / week, evenings only"
+                    />
+                  </div>
+                  <div class="field">
+                    <label class="field__label">Short bio</label>
+                    <textarea
+                      class="field__control"
+                      placeholder="Share how you can help students."
+                    ></textarea>
+                  </div>
+                </div>
+                <div style="display:flex;justify-content:flex-end;margin-top:0.6rem;">
+                  <button type="submit" class="btn btn--primary btn-icon">
+                    <span>💾</span><span>Save profile</span>
+                  </button>
+                </div>
+              </div>
+          <!-- Notifications removed as per user request -->
+          </section>
+        </section>
+      </main>
+    </div>
+
+
+    <script src="dashboard-script.js"></script>
+  </body>
+</html>
+

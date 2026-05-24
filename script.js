@@ -54,10 +54,18 @@ function checkAuth() {
   return false;
 }
 
+function getDashboardLink(role) {
+  if (role === 'admin') return 'admin-dashboard.html';
+  if (role === 'alumni') return 'alumni-dashboard.html';
+  return 'student-dashboard.html';
+}
+
 function updateNavForLoggedInUser(user) {
   const navActions = document.querySelector('.nav-actions');
   if (navActions) {
+    const dashboardUrl = getDashboardLink(user.role);
     navActions.innerHTML = `
+      <a href="${dashboardUrl}" class="btn btn-ghost" style="font-size: 0.88rem;">My Dashboard</a>
       <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 1.1rem; background: #eff6ff; border-radius: 999px;">
         <span style="font-size: 0.88rem; font-weight: 500; color: #1f2937;">${user.fullName}</span>
         <span style="font-size: 0.75rem; color: #6b7280;">(${user.role})</span>
@@ -88,14 +96,15 @@ function setupAuthModal() {
   const roleButtons = modal.querySelectorAll(".auth-role");
   const switchSignInBtn = modal.querySelector(".auth-switch-signin");
 
-  function openModal(mode) {
+  window.openModal = (mode) => {
     modal.classList.add("auth-open");
     switchMode(mode);
-  }
+  };
 
-  function closeModal() {
+  window.closeModal = () => {
     modal.classList.remove("auth-open");
-  }
+  };
+
 
   function switchMode(mode) {
     tabs.forEach((tab) => {
@@ -351,8 +360,9 @@ function renderMentors(list) {
       </div>
       <div class="mentor-footer">
         <span>Available for mentorship</span>
-        <span class="mentor-link">Connect</span>
+        <button class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.75rem;" onclick="openMentorshipModal('${mentor._id || mentor.id}', '${mentor.fullName.replace(/'/g, "\\'")}', '${company.replace(/'/g, "\\'")}')">Request Mentorship</button>
       </div>
+
     `;
 
     container.appendChild(card);
@@ -369,6 +379,83 @@ async function applyFilters() {
   const mentors = await fetchMentorsFromBackend(filters);
   renderMentors(mentors);
 }
+
+// Mentorship Modal Logic
+function openMentorshipModal(alumniId, name, company) {
+  const token = localStorage.getItem('token');
+  if (!token) {
+    showMessage('Please sign in to send mentorship requests', 'error');
+    if (window.openModal) window.openModal('signin');
+    return;
+  }
+
+  const modal = document.getElementById('mentorship-modal');
+  if (!modal) return;
+
+  const idInput = document.getElementById('mentorship-alumni-id');
+  const nameEl = document.getElementById('mentorship-name');
+  const metaEl = document.getElementById('mentorship-meta');
+  const avatarEl = document.getElementById('mentorship-avatar');
+
+  if (idInput) idInput.value = alumniId;
+  if (nameEl) nameEl.innerText = name;
+  if (metaEl) metaEl.innerText = company;
+  if (avatarEl) avatarEl.innerText = (name || '?')[0].toUpperCase();
+
+  modal.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeMentorshipModal() {
+  const modal = document.getElementById('mentorship-modal');
+  if (modal) modal.style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+// Setup mentorship form listener
+function setupMentorshipForm() {
+    const form = document.getElementById('mentorship-form');
+    if (!form) return;
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const alumniId = document.getElementById('mentorship-alumni-id')?.value;
+        const topic = document.getElementById('mentorship-topic')?.value;
+        const message = document.getElementById('mentorship-message')?.value.trim();
+        const token = localStorage.getItem('token');
+
+        if (!alumniId || !token) {
+            showMessage('Session expired or invalid. Please sign in again.', 'error');
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API_URL}/mentorship/request`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ alumniId, topic, message })
+            });
+
+            const data = await res.json();
+
+            if (data.success) {
+                showMessage('Mentorship request sent successfully!');
+                closeMentorshipModal();
+                form.reset();
+            } else {
+                showMessage(data.message || 'Failed to send request', 'error');
+            }
+        } catch (err) {
+            console.error('Mentorship request catch:', err);
+            showMessage('Network error. Please try again.', 'error');
+        }
+    });
+}
+
 
 // Contact form handler (Contact page)
 async function setupContactForm() {
@@ -449,8 +536,10 @@ function setupGalleryModal() {
     modal.classList.remove('open');
   }
 
-  document.querySelectorAll('[data-gallery-item]').forEach((card) => {
-    card.addEventListener('click', () => openForCard(card));
+  const grid = document.getElementById('galleryGrid');
+  (grid || document).addEventListener('click', (e) => {
+    const card = e.target.closest('[data-gallery-item]');
+    if (card) openForCard(card);
   });
 
   if (closeBtn) closeBtn.addEventListener('click', closeModal);
@@ -560,5 +649,327 @@ document.addEventListener("DOMContentLoaded", async () => {
   setupGalleryModal();
   await loadAdminDashboard();
 
+  // Homepage Messages section: send message + switch conversation
+  const chatBox = document.getElementById("chatBox");
+  const msgInput = document.getElementById("msgInput");
+  const sendMsgBtn = document.getElementById("sendMsgBtn");
+  const chatHeader = document.getElementById("chatHeader");
+  if (chatBox && msgInput) {
+    function sendMsg() {
+      const text = msgInput.value.trim();
+      if (!text) return;
+      chatBox.insertAdjacentHTML(
+        "beforeend",
+        `<div class="msg student">${text.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>`
+      );
+      msgInput.value = "";
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+    if (sendMsgBtn) sendMsgBtn.addEventListener("click", sendMsg);
+    msgInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        sendMsg();
+      }
+    });
+    document.querySelectorAll(".conversations .user").forEach((el) => {
+      el.addEventListener("click", () => {
+        document.querySelectorAll(".conversations .user").forEach((u) => u.classList.remove("active"));
+        el.classList.add("active");
+        const name = el.getAttribute("data-chat-user") || el.textContent.split(" (")[0];
+        if (chatHeader) chatHeader.textContent = name;
+        chatBox.innerHTML =
+          name === "Neha Kulkarni"
+            ? '<div class="msg alumni">Hi! I need help with placements.</div><div class="msg student">Sure, which companies are you targeting?</div>'
+            : '<div class="msg student">Hello sir, can you guide me?</div><div class="msg alumni">Sure, tell me your interests.</div>';
+        chatBox.scrollTop = chatBox.scrollHeight;
+      });
+    });
+  }
+
   setupAuthModal();
+
+  // Events Page Initialization
+  if (document.getElementById("eventsGrid")) {
+    const userStr = localStorage.getItem('alumniConnectUser');
+    const user = userStr ? JSON.parse(userStr) : null;
+    if (user && user.role === 'admin') {
+      const adminSection = document.getElementById("adminSection");
+      if (adminSection) adminSection.style.display = "block";
+    }
+    renderEvents();
+  }
+});
+
+/* --- EVENTS LOGIC --- */
+let events = [];
+
+
+async function renderEvents(filter = "All") {
+  const grid = document.getElementById("eventsGrid");
+  const noEventsEl = document.getElementById("noEvents");
+  if (!grid) return;
+
+  try {
+    const response = await fetch(`${API_URL}/events${filter !== 'All' ? `?category=${filter}` : ''}`);
+    const data = await response.json();
+    
+    if (!data.success) {
+      console.error('Error fetching events:', data.message);
+      return;
+    }
+    
+    events = data.data;
+
+    grid.innerHTML = "";
+    if (events.length === 0) {
+      if (noEventsEl) noEventsEl.classList.remove("hidden");
+    } else {
+      if (noEventsEl) noEventsEl.classList.add("hidden");
+    }
+
+    events.forEach((e, i) => {
+      grid.innerHTML += `
+        <div class="event-card" onclick="openEvent(${i})">
+          <div class="event-card-header">
+             <div class="event-card-icon">${e.icon || '📢'}</div>
+             <div class="event-card-content">
+               <div class="event-category-badge">${e.category}</div>
+               <h4>${e.title}</h4>
+             </div>
+          </div>
+          <div class="event-card-meta">
+            <div class="event-meta-item">📅 ${e.date} • ${e.time}</div>
+            <div class="event-meta-item">📍 ${e.location}</div>
+            <div class="event-meta-item">👤 ${e.speaker}</div>
+          </div>
+          <p class="event-card-desc">${e.desc}</p>
+        </div>`;
+    });
+  } catch (error) {
+    console.error('Network error fetching events:', error);
+  }
+}
+
+
+function filterEvents(category) {
+  // Update active tab
+  const tabs = document.querySelectorAll(".category-tag");
+  tabs.forEach(tab => {
+    const tabText = tab.innerText.toLowerCase();
+    const catText = category.toLowerCase();
+    tab.classList.toggle("active", tabText.includes(catText) || (category === 'All' && tabText === 'all'));
+  });
+
+  renderEvents(category);
+}
+
+async function addEvent() {
+  const token = localStorage.getItem('token');
+  const userStr = localStorage.getItem('alumniConnectUser');
+  const user = userStr ? JSON.parse(userStr) : null;
+  
+  if (!user || user.role !== 'admin' || !token) {
+    showMessage("Only Admin can add events.", "error");
+    return;
+  }
+
+  const title = document.getElementById("eTitle").value.trim();
+  const icon = document.getElementById("eIcon").value.trim() || "📢";
+  const date = document.getElementById("eDate").value;
+  const time = document.getElementById("eTime").value;
+  const category = document.getElementById("eCategory").value;
+  const location = document.getElementById("eLocation").value.trim();
+  const speaker = document.getElementById("eSpeaker").value.trim();
+  const desc = document.getElementById("eDesc").value.trim();
+
+  if (!title || !date || !time || !category || !location || !speaker || !desc) {
+    showMessage("Please fill all required fields.", "error");
+    return;
+  }
+
+  try {
+    const response = await fetch(`${API_URL}/events`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ icon, title, category, date, time, location, speaker, desc })
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+      showMessage("Event added successfully!");
+      // Clear inputs
+      document.getElementById("eTitle").value = "";
+      document.getElementById("eIcon").value = "";
+      document.getElementById("eDate").value = "";
+      document.getElementById("eTime").value = "";
+      document.getElementById("eCategory").value = "";
+      document.getElementById("eLocation").value = "";
+      document.getElementById("eSpeaker").value = "";
+      document.getElementById("eDesc").value = "";
+      
+      renderEvents();
+    } else {
+      showMessage(data.message || "Failed to add event.", "error");
+    }
+  } catch (error) {
+    console.error('Error adding event:', error);
+    showMessage("Network error while adding event.", "error");
+  }
+}
+
+
+function openEvent(i) {
+  const e = events[i];
+  const modal = document.getElementById("eventModal");
+  if (!modal) return;
+
+  document.getElementById("mIcon").innerText = e.icon;
+  document.getElementById("mTitle").innerText = e.title;
+  document.getElementById("mCategory").innerText = e.category;
+  document.getElementById("mDate").innerText = e.date + " " + e.time;
+  document.getElementById("mLocation").innerText = e.location;
+  document.getElementById("mSpeaker").innerText = e.speaker;
+  document.getElementById("mDesc").innerText = e.desc;
+
+  const regBtn = document.getElementById("btnRegister");
+  if (regBtn) {
+    const userStr = localStorage.getItem('alumniConnectUser');
+    const user = userStr ? JSON.parse(userStr) : null;
+    const isRegistered = user && e.registrations && e.registrations.includes(user._id || user.id);
+
+    if (isRegistered) {
+      regBtn.innerText = "Registered ✓";
+      regBtn.style.background = "#059669";
+      regBtn.disabled = true;
+    } else {
+      regBtn.innerText = "Register Now";
+      regBtn.style.background = ""; // Original from CSS
+      regBtn.disabled = false;
+      regBtn.onclick = () => registerEvent(e._id || e.id);
+    }
+  }
+
+  modal.classList.add("show");
+  document.body.style.overflow = "hidden"; // Prevent scroll
+}
+
+async function registerEvent(eventId) {
+  const token = localStorage.getItem('token');
+  if (!token) {
+    showMessage("Please sign in to register for events.", "error");
+    // Optionally open sign in modal
+    if (typeof window.openModal === 'function') window.openModal('signin');
+    return;
+  }
+
+
+  try {
+    const response = await fetch(`${API_URL}/events/${eventId}/register`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    const data = await response.json();
+
+    if (data.success) {
+      showMessage(data.message);
+      // Change button text or state if needed
+      const regBtn = document.getElementById("btnRegister");
+      if (regBtn) {
+        regBtn.innerText = "Registered ✓";
+        regBtn.style.background = "#059669"; // Green
+        regBtn.disabled = true;
+      }
+    } else {
+      showMessage(data.message || "Registration failed", "error");
+    }
+  } catch (error) {
+    console.error('Registration error:', error);
+    showMessage("Network error. Please check if backend is running.", "error");
+  }
+}
+
+
+function closeEvent() {
+  const modal = document.getElementById("eventModal");
+  if (modal) modal.classList.remove("show");
+  document.body.style.overflow = "auto";
+}
+
+/**
+ * Setup Contact Form Submission
+ */
+function setupContactForm() {
+    const contactForm = document.getElementById('contact-main-form');
+    if (!contactForm) return;
+
+    contactForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // Get form data
+        const formData = {
+            name: contactForm.querySelector('input[type="text"]').value,
+            email: contactForm.querySelector('input[type="email"]').value,
+            phone: contactForm.querySelector('input[type="tel"]').value,
+            department: document.getElementById('contact-department').value,
+            status: document.getElementById('contact-status').value,
+            message: document.getElementById('contact-message').value
+        };
+
+        const submitBtn = contactForm.querySelector('button[type="submit"]');
+        const originalText = submitBtn.textContent;
+        
+        try {
+            submitBtn.textContent = 'Sending...';
+            submitBtn.disabled = true;
+
+            const response = await fetch(`${API_URL}/contact`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            });
+
+            const res = await response.json();
+            
+            if (res.success) {
+                showMessage('Thank you! Your message has been sent successfully.', 'success');
+                contactForm.reset();
+            } else {
+                throw new Error(res.message || 'Failed to send message');
+            }
+        } catch (err) {
+            console.error('Contact error:', err);
+            showMessage(err.message || 'Something went wrong. Please try again.', 'error');
+        } finally {
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
+        }
+    });
+}
+
+window.addEvent = addEvent;
+
+window.openEvent = openEvent;
+window.closeEvent = closeEvent;
+window.filterEvents = filterEvents;
+window.registerEvent = registerEvent;
+window.openMentorshipModal = openMentorshipModal;
+window.closeMentorshipModal = closeMentorshipModal;
+
+document.addEventListener('DOMContentLoaded', () => {
+  setupAuthModal();
+  setupNavScroll();
+  applyUser();
+  setupYearAuto();
+  setupFilters();
+  setupContactForm();
+  setupGalleryModal();
+  setupMentorshipForm();
 });

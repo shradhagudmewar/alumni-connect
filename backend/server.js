@@ -30,6 +30,10 @@ mongoose
     // Seed admin user if none exists
     const { seedAdminIfEmpty } = require('./src/seed/seedAdmin');
     await seedAdminIfEmpty();
+    // Seed events if none exist
+    const { seedEventsIfEmpty } = require('./src/seed/seedEvents');
+    await seedEventsIfEmpty();
+
   })
   .catch((err) => {
     console.error('❌ MongoDB connection error:', err.message);
@@ -41,12 +45,26 @@ const userRoutes = require('./src/routes/users');
 const messageRoutes = require('./src/routes/messages');
 const conversationRoutes = require('./src/routes/conversations');
 const adminRoutes = require('./src/routes/admin');
+const eventRoutes = require('./src/routes/events');
+const mentorshipRoutes = require('./src/routes/mentorship');
+const notificationsRoutes = require('./src/routes/notifications');
+const contactRoutes = require('./src/routes/contact');
+const resourcesRoutes = require('./src/routes/resources');
+
+
 
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/conversations', conversationRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/events', eventRoutes);
+app.use('/api/mentorship', mentorshipRoutes);
+app.use('/api/notifications', notificationsRoutes);
+app.use('/api/contact', contactRoutes);
+app.use('/api/resources', resourcesRoutes);
+
+
 
 // Serve frontend static files (index.html, styles.css, script.js, etc.)
 const publicDir = path.join(__dirname, '..');
